@@ -1,0 +1,25 @@
+{
+  "name": "git-ghost-writer",
+  "version": "1.0.0",
+  "description": "A CLI tool that automatically generates meaningful commit messages based on staged changes.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/username/git-ghost-writer.git"
+  },
+  "keywords": [
+    "git",
+    "commit",
+    "cli",
+    "llm"
+  ],
+  "author": "Your Name",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/username/git-ghost-writer/issues"
+  },
+  "homepage": "https://github.com/username/git-ghost-writer#readme"
+}
