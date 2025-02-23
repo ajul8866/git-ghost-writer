@@ -1,35 +1,49 @@
 import { execSync } from 'child_process';
 
 /**
- * Analyzes the staged diff to generate a context for the commit message.
- * @returns {string} The git diff of staged changes.
+ * Generates a commit message based on the provided diff and configuration.
+ * @param {string} diff - The git diff string.
+ * @param {object} config - The configuration object for the LLM.
+ * @returns {Promise<string>} A promise that resolves with the generated commit message.
  */
-function getStagedDiff() {
-  try {
-    // Get staged changes, ignoring whitespace and providing context
-    const diff = execSync('git diff --cached --ignore-all-space', { encoding: 'utf8' });
-    if (!diff.trim()) {
-      throw new Error('No staged changes found.');
-    }
-    return diff;
-  } catch (error) {
-    console.error('Could not retrieve staged diff. Do you have staged changes?');
-    throw error;
+export async function generateCommitMessage(diff, config) {
+  // For now, we'll use a very basic local script or a placeholder.
+  // This can be extended to call a local LLM or a web API later.
+  
+  if (!diff) {
+    throw new Error('Cannot generate a commit message from an empty diff.');
   }
-}
 
-/**
- * Main function to orchestrate the commit message generation process.
- * @returns {Promise<string>} The generated commit message.
- */
-export async function generateCommitMessage() {
-  // 1. Get the diff of staged changes
-  const diff = getStagedDiff();
+  // This is a placeholder for the actual LLM interaction.
+  // It just analyzes the diff for a few keywords.
+  let commitType = 'chore';
+  let scope = '';
+  let description = 'Update code';
 
-  // 2. TODO: Pass the diff to an LLM for message generation
-  // For now, we'll return a placeholder.
-  console.log('Staged diff received. (LLM generation is not yet implemented)');
-
-  // 3. Return a placeholder message
-  return "refactor: add initial project structure and command-line interface";
+  if (diff.includes('package.json')) {
+    commitType = 'build';
+    scope = 'deps';
+    if (diff.includes('"dev"')) {
+      description = 'Update development dependencies';
+    } else {
+      description = 'Update production dependencies';
+    }
+  } else if (diff.includes('test') || diff.includes('spec')) {
+    commitType = 'test';
+    description = 'Add or update tests';
+  } else if (diff.includes('README.md')) {
+    commitType = 'docs';
+    description = 'Update documentation';
+  } else if (diff.includes('src/')) {
+    commitType = 'feat';
+    description = 'Implement new feature or logic';
+  }
+  
+  // Construct a conventional commit message
+  const message = `${commitType}${scope ? `(${scope})` : ''}: ${description}`;
+  
+  // Simulate async operation (e.g., API call)
+  return new Promise(resolve => {
+    setTimeout(() => resolve(message), 500);
+  });
 }
