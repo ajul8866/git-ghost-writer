@@ -2,7 +2,7 @@
   "name": "git-ghost-writer",
   "version": "1.0.0",
   "description": "A CLI tool that automatically generates meaningful commit messages based on staged changes.",
-  "main": "src/index.js",
+  "main": "src/commitGenerator.js",
   "bin": {
     "git-ghost-writer": "./bin/git-ghost-writer.js"
   },
@@ -12,15 +12,23 @@
   "keywords": [
     "git",
     "commit",
-    "cli",
     "ai",
+    "cli",
     "llm",
-    "gpt"
+    "githook"
   ],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "commander": "^11.0.0",
-    "openai": "^4.0.0"
-  }
+    "axios": "^1.5.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-username/git-ghost-writer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/git-ghost-writer/issues"
+  },
+  "homepage": "https://github.com/your-username/git-ghost-writer#readme"
 }
