@@ -1,33 +1,22 @@
-const { execSync } = require('child_process');
+import { execSync } from 'child_process';
 
 /**
- * Gets the staged changes from the git repository.
- * @returns {string} A string containing the git diff of staged changes.
+ * Gets the diff of all currently staged files.
+ * @returns {string} The staged diff.
  */
-function getStagedChanges() {
-  try {
-    const diff = execSync('git diff --cached', { encoding: 'utf-8' });
-    return diff;
-  } catch (error) {
-    throw new Error('Could not get staged changes. Make sure you have staged some files.');
-  }
+export function getStagedChanges() {
+    try {
+        // 'git diff --cached' shows the changes between the index and the current HEAD.
+        const diff = execSync('git diff --cached --no-color', { encoding: 'utf-8' });
+        return diff;
+    } catch (error) {
+        // The command exits with a non-zero status if the repository is in a weird state.
+        // Or if it's not a git repo at all. We'll re-throw to let the caller handle it.
+        // Specifically, it returns status 128 if not in a git repo.
+        // It returns status 1 if no staged changes exist.
+        if (error.status === 1) {
+             return '';
+        }
+        throw new Error(`Failed to get staged changes: ${error.message}`);
+    }
 }
-
-/**
- * Executes git commit with the provided message.
- * @param {string} message The commit message to use.
- */
-function commitChanges(message) {
-  try {
-    // The -m flag allows for the commit message to be passed from the command line
-    execSync(`git commit -m "${message}"`);
-  } catch (error) {
-    // stderr is printed by default, so we just re-throw to signal failure.
-    throw new Error('Git commit failed.');
-  }
-}
-
-module.exports = {
-  getStagedChanges,
-  commitChanges,
-};

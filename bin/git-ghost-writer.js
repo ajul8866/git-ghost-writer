@@ -1,48 +1,44 @@
 #!/usr/bin/env node
 
-import { program } from 'commander';
-import { getStagedDiff } from '../src/gitUtils.js';
+import { getStagedChanges } from '../src/gitUtils.js';
 import { generateCommitMessage } from '../src/commitGenerator.js';
-import { getConfig } from '../src/config.js';
+import { program } from 'commander';
 
 program
-  .name('git-ghost-writer')
-  .description('CLI tool to generate meaningful commit messages from staged changes')
-  .version('1.0.0');
+    .name('git-ghost-writer')
+    .description('A CLI tool that automatically generates meaningful commit messages based on staged changes.')
+    .version('1.0.0')
+    .option('-d, --dry-run', 'Preview the generated message without committing.')
+    .parse(process.argv);
 
-program
-  .command('write', { isDefault: true })
-  .option('-d, --dry-run', 'Print the generated message to the console instead of committing')
-  .action(async (options) => {
+const options = program.opts();
+
+async function main() {
     try {
-      // Load configuration
-      const config = getConfig();
-      
-      // Get the diff of the staged changes
-      const diff = await getStagedDiff();
+        const stagedDiff = await getStagedChanges();
+        
+        if (!stagedDiff || stagedDiff.trim() === '') {
+            console.log('No staged changes found. Nothing to do.');
+            process.exit(0);
+        }
 
-      if (!diff) {
-        console.log('No staged changes found. Nothing to do.');
-        process.exit(0);
-      }
+        const message = await generateCommitMessage(stagedDiff);
 
-      // Generate a commit message using the diff and loaded config
-      const message = await generateCommitMessage(diff, config);
-      
-      if (options.dryRun) {
-        console.log('\n--- Dry Run: Generated Commit Message ---');
+        console.log('\n--- Generated Commit Message ---');
         console.log(message);
-        console.log('---------------------------------------\n');
-      } else {
-        // TODO: Implement actual git commit logic
-        console.log(`\nGenerated commit message: "${message}"`);
-        console.log('(Committing is not yet implemented. Use --dry-run to preview.)');
-      }
+        console.log('------------------------------\n');
+
+        if (options.dryRun) {
+            console.log('Dry run mode: exiting without committing.');
+        } else {
+            // TODO: Implement actual commit logic using a spawn or exec call
+            console.log('Committing changes... (commit logic to be implemented)');
+        }
 
     } catch (error) {
-      console.error('An error occurred:', error.message);
-      process.exit(1);
+        console.error('An error occurred:', error.message);
+        process.exit(1);
     }
-  });
+}
 
-program.parse();
+main();
