@@ -1,48 +1,48 @@
 const gitUtils = require('./gitUtils');
+const config = require('./config');
 const llm = require('./llm');
 
 /**
- * Generates a commit message based on the staged diff.
- * @param {object} [options={}] - Configuration options.
- * @param {boolean} [options.dryRun=false] - If true, prints the message without committing.
- * @returns {Promise<string>} The generated commit message.
+ * Generates a commit message based on the staged changes.
+ * @param {boolean} isDryRun - If true, prints the message without committing.
  */
-async function generateCommit(options = {}) {
+async function generateCommit(isDryRun = false) {
     try {
+        // 1. Get the staged diff
         const diff = await gitUtils.getStagedDiff();
-
         if (!diff) {
-            console.log('No staged changes found.');
+            console.log('No staged changes to commit.');
             return;
         }
 
-        // Check for empty diff, which might occur if only whitespace changes are staged
-        if (diff.trim() === '') {
-            console.log('Staged changes are empty (e.g., only whitespace).');
+        // 2. Generate a message using the LLM
+        let commitMessage = await llm.generateMessage(diff);
+        if (!commitMessage) {
+            console.error('Failed to generate commit message.');
             return;
         }
+        
+        // Strip ANSI control characters for clean output
+        commitMessage = commitMessage.replace(/[\x1b\[0-9;]*m/g, '');
+        
+        console.log('Generated Commit Message:');
+        console.log('---');
+        console.log(commitMessage);
+        console.log('---');
 
-        console.log('Analyzing staged changes...');
-        const commitMessage = await llm.generateMessage(diff);
-
-        if (options.dryRun) {
-            console.log('\n--- Dry Run ---');
-            console.log(`Suggested commit message:\n${commitMessage}`);
-            console.log('-----------------');
-            return commitMessage;
+        // 3. Commit or perform a dry run
+        if (isDryRun) {
+            console.log('\n[Dry Run] Commit not performed.');
+        } else {
+            await gitUtils.commit(commitMessage);
+            console.log('Changes committed successfully.');
         }
-
-        console.log(`Generated commit message: ${commitMessage}`);
-        // In a future step, this will be passed to `git commit -m <message>`
-        // For now, the primary function of the generator is just to produce the string.
-        return commitMessage;
 
     } catch (error) {
-        console.error('Error during commit generation:', error.message);
-        process.exit(1);
+        console.error('An error occurred:', error.message);
     }
 }
 
 module.exports = {
-    generateCommit
+    generateCommit,
 };
