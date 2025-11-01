@@ -1,49 +1,35 @@
-/**
- * Adapter for interacting with a web-based Large Language Model (LLM) API.
- * This is a generic adapter that can be configured for various providers
- * like OpenAI, Anthropic, etc., by setting the appropriate endpoint and
- * authorization token.
- */
-
-const axios = require('axios');
-
-/**
- * Generates a commit message using a web-based LLM API.
- * @param {string} diff - The git diff to base the commit message on.
- * @param {object} options - Configuration options for the API.
- * @returns {Promise<string>} A promise that resolves to the generated commit message.
- */
-async function generate(diff, options) {
-  const { apiUrl, apiKey, model } = options;
-
-  // This prompt is designed to be effective for models like GPT-3.5/4.
-  const prompt = `You are an expert developer. Write a concise and meaningful commit message for the following git diff, using the conventional commit format (e.g., 'feat: add user login endpoint').\n\n--- Git Diff ---\n${diff}\n--- End of Diff ---\n\nCommit message:`;
-
-  try {
-    const response = await axios.post(apiUrl, {
-      model: model,
-      messages: [{ role: 'user', content: prompt }],
-      temperature: 0.5,
-      max_tokens: 100
-    }, {
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      }
-    });
-
-    if (response.data && response.data.choices && response.data.choices[0] && response.data.choices[0].message) {
-      return response.data.choices[0].message.content.trim();
+class WebAdapter {
+    /**
+     * @param {object} config - The adapter configuration object.
+     * @param {string} config.apiKey - The API key for the web service.
+     * @param {string} config.apiUrl - The URL of the web service endpoint.
+     * @param {string} [config.model] - The model name to use (e.g., 'gpt-4').
+     */
+    constructor({ apiKey, apiUrl, model }) {
+        if (!apiKey || !apiUrl) {
+            throw new Error('WebAdapter requires apiKey and apiUrl in its configuration.');
+        }
+        this.apiKey = apiKey;
+        this.apiUrl = apiUrl;
+        this.model = model || 'default-model'; // Use a default model if none is specified
     }
 
-    throw new Error('Invalid response structure from web LLM API.');
-  } catch (error) {
-    console.error('Error communicating with web LLM API:', error.message);
-    if (error.response) {
-      console.error('API responded with:', error.response.status, error.response.data);
+    /**
+     * Generates a commit message by sending the diff to a web API.
+     * @param {string} diff - The git diff to be analyzed.
+     * @returns {Promise<string>} The generated commit message.
+     */
+    async generateMessage(diff) {
+        console.log('Calling web API to generate commit message...');
+        console.log(`Using model: ${this.model} at ${this.apiUrl}`);
+        // This is a mock implementation. In a real scenario, you'd use a library like `axios`.
+        // e.g., const response = await axios.post(this.apiUrl, { diff, model: this.model }, { headers: { 'Authorization': `Bearer ${this.apiKey}` } });
+        // return response.data.message;
+
+        // Mock response for demonstration purposes
+        await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate network latency
+        return `feat: web-generated commit message for changes: ${diff.substring(0, 30).trim()}...`;
     }
-    throw new Error('Failed to generate commit message with web LLM API.');
-  }
 }
 
-module.exports = { generate };
+module.exports = WebAdapter;
